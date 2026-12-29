@@ -1,0 +1,24 @@
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+      - run: unzip -o atoz-flutter.zip
+      - run: flutter create --platforms=android --org com.example --project-name atoz_helper .
+      - run: rm -rf test && python3 patch_manifest.py
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atoz-helper-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
